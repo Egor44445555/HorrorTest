@@ -302,3 +302,4 @@ MonoBehaviour:
   stripe: {fileID: 4063846332738020396}
   nameQuest: "\u0412\u044B\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043C\u0443\u0441\u043E\u0440"
   idQuest: trash
+  text: {fileID: 0}
