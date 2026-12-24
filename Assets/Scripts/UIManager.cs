@@ -49,13 +49,13 @@ public class UIManager : MonoBehaviour
 
             if (sensitiveCount != null)
             {
-                sensitiveCount.text = Math.Round(currentSensitive, 2).ToString();
+                sensitiveCount.text = Math.Round(currentSensitive, 1).ToString();
             }
         }
         
         if (PlayerPrefs.HasKey("Sensitive"))
         {
-            sensitiveCount.text = Math.Round(PlayerPrefs.GetFloat("Sensitive"), 2).ToString();
+            sensitiveCount.text = Math.Round(PlayerPrefs.GetFloat("Sensitive"), 1).ToString();
             sensitive.value = PlayerPrefs.GetFloat("Sensitive");
         }
 
@@ -69,7 +69,7 @@ public class UIManager : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
         {
             TogglePause();
         }
