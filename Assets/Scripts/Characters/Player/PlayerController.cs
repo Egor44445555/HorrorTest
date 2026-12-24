@@ -34,6 +34,7 @@ public class PlayerController : MonoBehaviour
 	[Header("Camera Shake")]
     CameraShake cameraShake;
 	bool activeMouse = false;
+	bool hasFocus = true;
 
 	void Awake()
 	{
@@ -91,21 +92,32 @@ public class PlayerController : MonoBehaviour
 
 	void HandleCameraRotation()
 	{
-		if (cam == null && !activeMouse) return;
+		if (cam == null || !hasFocus) return;
 
-		rotX = Input.GetAxis("Mouse X") * sensitivity;
-		rotY = Input.GetAxis("Mouse Y") * sensitivity;
+		if (Cursor.lockState != CursorLockMode.Locked) return;
 
-		if (Cursor.lockState == CursorLockMode.Locked)
+		rotX = Input.GetAxisRaw("Mouse X") * sensitivity;
+		rotY = Input.GetAxisRaw("Mouse Y") * sensitivity;
+
+		transform.Rotate(0, rotX, 0);
+
+		Vector3 currentRotation = cam.transform.localEulerAngles;
+
+		float pitch = currentRotation.x;
+
+		if (pitch > 180f)
 		{
-			transform.Rotate(0, rotX * Time.deltaTime, 0);
-			cam.transform.Rotate(-rotY * Time.deltaTime, 0, 0);
-
-			Vector3 currentRotation = cam.transform.localEulerAngles;
-			if (currentRotation.x > 180) currentRotation.x -= 360;
-			currentRotation.x = Mathf.Clamp(currentRotation.x, -80, 80);
-			cam.transform.localEulerAngles = currentRotation;
+			pitch -= 360f;
 		}
+
+		pitch -= rotY;
+		pitch = Mathf.Clamp(pitch, -80f, 80f);
+
+		cam.transform.localEulerAngles = new Vector3(
+			pitch,
+			currentRotation.y,
+			currentRotation.z
+		);
 	}
 
 	void PickupAndThrow()
@@ -280,12 +292,6 @@ public class PlayerController : MonoBehaviour
 			QuestMarker.main.SetTarget(null);
 		}
 	}
-
-	void CameraRotation(GameObject cam, float rotX, float rotY)
-	{
-		transform.Rotate(0, rotX * Time.deltaTime, 0);
-		cam.transform.Rotate(-rotY * Time.deltaTime, 0, 0);
-	}
 	
 	public GameObject GetCam()
     {
@@ -315,6 +321,20 @@ public class PlayerController : MonoBehaviour
                 UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex
             );
         }
+    }
+
+	void OnApplicationFocus(bool focus)
+    {
+		hasFocus = focus;
+
+		rotX = 0;
+		rotY = 0;
+
+		if (focus && activeMouse)
+		{
+			Cursor.lockState = CursorLockMode.Locked;
+			Cursor.visible = false;
+		}
     }
 
 	void OnDestroy()
